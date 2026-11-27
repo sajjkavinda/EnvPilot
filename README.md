@@ -1,4 +1,4 @@
-# Environment variable portal for env-var-test-repo
+# Environment variable portal for Devs to push without nodding the Plat team 
 
 Run the portal from this directory. The Bitbucket repository holds the service folders. Each immediate service directory becomes an application when it has a supported file at `<service>/<environment>/<filename>`. The UI labels the environments dev, staging and prod. The prod label corresponds to the master environment ID and master/ folder. The Bitbucket target branch is configured independently. The portal discovers `values.yaml`, `values-europe-central.yaml` and the older spelling `values-central-europe.yaml` independently. The first edit to a blank file writes a top-level `env` list.
 
