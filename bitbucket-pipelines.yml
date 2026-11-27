@@ -1,0 +1,33 @@
+# Dedicated portal repository only. Run tests and scans before releasing the portal.
+pipelines:
+  default:
+    - step:
+        name: Backend tests and dependency scan
+        image: python:3.12-slim
+        script:
+          - pip install -r backend/requirements.txt pip-audit
+          - cd backend
+          - python -m unittest discover -v
+          - pip-audit
+    - step:
+        name: Frontend build and dependency scan
+        image: node:22-bookworm
+        script:
+          - cd frontend
+          - if test -f package-lock.json; then npm ci; else npm install; fi
+          - npm run test:unit
+          - npm run build
+          - npm audit --audit-level=high
+    - step:
+        name: Container build, browser workflow and image scan
+        image: atlassian/default-image:4
+        services: [docker]
+        script:
+          - docker build -f backend/Dockerfile -t portal-api:ci .
+          - docker build -f frontend/Dockerfile -t portal-ui:ci .
+          - docker build -f frontend/Dockerfile.e2e -t portal-e2e:ci .
+          - docker run --rm --shm-size=512m portal-e2e:ci
+          - docker save portal-api:ci -o api.tar
+          - docker save portal-ui:ci -o ui.tar
+          - docker run --rm -v "$BITBUCKET_CLONE_DIR:/scan:ro" aquasec/trivy:0.67.2 image --input /scan/api.tar --severity HIGH,CRITICAL --exit-code 1
+          - docker run --rm -v "$BITBUCKET_CLONE_DIR:/scan:ro" aquasec/trivy:0.67.2 image --input /scan/ui.tar --severity HIGH,CRITICAL --exit-code 1

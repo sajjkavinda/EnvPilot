@@ -1,0 +1,4 @@
+replicaCount: 2
+env:
+  - name: REGION
+    value: "eu-central-1"

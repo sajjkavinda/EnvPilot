@@ -1,0 +1,9 @@
+.git
+.env
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.sqlite*
+**/dist
+**/test-results
+.local-secrets/

@@ -1,0 +1,33 @@
+name: env-var-bitbucket-test
+services:
+  backend:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment:
+      PORTAL_MODE: bitbucket-local
+      PORTAL_ORIGIN: http://127.0.0.1:${PORTAL_PORT:-8182}
+      BITBUCKET_WORKSPACE: ${BITBUCKET_WORKSPACE:-1x2network}
+      BITBUCKET_TARGET_BRANCH: ${BITBUCKET_TARGET_BRANCH:-}
+      BITBUCKET_EMAIL: ${BITBUCKET_EMAIL:-}
+    secrets: [bitbucket_token, portal_session]
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+  frontend:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    ports: ["127.0.0.1:${PORTAL_PORT:-8182}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/auth/settings"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+    depends_on:
+      backend: {condition: service_healthy}
+secrets:
+  bitbucket_token: {file: ./.local-secrets/bitbucket_token}
+  portal_session: {file: ./.local-secrets/portal_session}

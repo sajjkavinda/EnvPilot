@@ -1,0 +1,7 @@
+# Synthetic second target
+replicaCount: 1
+env:
+  - name: SERVICE_PORT
+    value: "8080"
+  - name: GIN_MODE
+    value: "debug"

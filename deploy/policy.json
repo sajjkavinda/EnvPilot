@@ -1,0 +1,68 @@
+{
+  "environments": {
+    "dev": "dev",
+    "staging": "staging",
+    "master": "master"
+  },
+  "filenames": [
+    "values.yaml",
+    "values-europe-central.yaml",
+    "values-central-europe.yaml"
+  ],
+  "group_roles": {
+    "YOUR-DEV-GROUP": [
+      "developer"
+    ],
+    "YOUR-RELEASE-GROUP": [
+      "release-manager"
+    ],
+    "YOUR-PLATFORM-GROUP": [
+      "platform-admin"
+    ]
+  },
+  "roles": {
+    "developer": {
+      "applications": [
+        "REPLACE-APPLICATION-ID"
+      ],
+      "environments": [
+        "dev"
+      ]
+    },
+    "release-manager": {
+      "applications": [
+        "REPLACE-APPLICATION-ID"
+      ],
+      "environments": [
+        "dev",
+        "staging"
+      ]
+    },
+    "platform-admin": {
+      "applications": [
+        "*"
+      ],
+      "environments": [
+        "dev",
+        "staging",
+        "master"
+      ]
+    }
+  },
+  "plain_rules": {},
+  "secret_refs": {
+    "REPLACE-APPLICATION-ID": {
+      "dev": {
+        "REPLACE-SECRET-NAME": [
+          "REPLACE-KEY"
+        ]
+      }
+    }
+  },
+  "allow_unlisted_plain": true,
+  "plain_defaults": {
+    "LOG_LEVEL": "debug|info|warn|error",
+    "SERVICE_PORT": "[0-9]{1,5}",
+    "FEATURE_ENABLED": "true|false"
+  }
+}

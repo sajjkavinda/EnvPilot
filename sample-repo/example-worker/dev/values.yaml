@@ -1,0 +1,11 @@
+replicaCount: 1
+env:
+  - name: ENV
+    value: "dev"
+  - name: DATABASE_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: worker-secrets
+        key: database-password
+  - name: REGION
+    value: "us-east-1"

@@ -1,0 +1,94 @@
+{
+  "environments": {
+    "dev": "dev",
+    "staging": "staging",
+    "master": "master"
+  },
+  "filenames": [
+    "values.yaml",
+    "values-europe-central.yaml",
+    "values-central-europe.yaml"
+  ],
+  "group_roles": {
+    "demo-platform": [
+      "platform-admin"
+    ],
+    "demo-release": [
+      "release-manager"
+    ],
+    "demo-dev": [
+      "developer"
+    ]
+  },
+  "roles": {
+    "developer": {
+      "applications": [
+        "*"
+      ],
+      "environments": [
+        "dev"
+      ]
+    },
+    "release-manager": {
+      "applications": [
+        "*"
+      ],
+      "environments": [
+        "dev",
+        "staging"
+      ]
+    },
+    "platform-admin": {
+      "applications": [
+        "*"
+      ],
+      "environments": [
+        "dev",
+        "staging",
+        "master"
+      ]
+    }
+  },
+  "plain_rules": {
+    "session-manager-service": {
+      "SERVICE_PORT": "[0-9]{1,5}",
+      "SESSION_TTL_SECONDS": "[0-9]{1,9}",
+      "GIN_MODE": "debug|release|test",
+      "LOG_LEVEL": "debug|info|warn|error",
+      "FEATURE_ENABLED": "true|false",
+      "MONGO_MAX_POOL_SIZE": "[0-9]{1,5}",
+      "SERVICE_HOST": "(?:[0-9]{1,3}\\.){3}[0-9]{1,3}",
+      "REDIS_HOST": "[a-zA-Z0-9.-]+:[0-9]{1,5}",
+      "REDIS_PREFIX_KEYS": "session-manager",
+      "LOGGING_CHANNEL": "|stdout|stderr",
+      "LOGGING_ENDPOINT": "",
+      "MONGO_DATABASE": "aggregator",
+      "MONGO_SECONDS_SOCKET_TIMEOUT": "[0-9]{1,5}",
+      "MONGO_SECONDS_SERVER_SELECTION_TIMEOUT": "[0-9]{1,5}",
+      "MONGO_SECONDS_TIMEOUT": "[0-9]{1,5}",
+      "MONGO_SECONDS_CONNECTION_TIMEOUT": "[0-9]{1,5}"
+    },
+    "example-worker": {
+      "ENV": "dev|staging|master",
+      "LOG_LEVEL": "debug|info|warn|error",
+      "FEATURE_ENABLED": "true|false"
+    }
+  },
+  "secret_refs": {
+    "example-worker": {
+      "dev": {
+        "worker-secrets": [
+          "database-password",
+          "revised",
+          "rotated-password"
+        ]
+      }
+    }
+  },
+  "allow_unlisted_plain": true,
+  "plain_defaults": {
+    "LOG_LEVEL": "debug|info|warn|error",
+    "SERVICE_PORT": "[0-9]{1,5}",
+    "FEATURE_ENABLED": "true|false"
+  }
+}

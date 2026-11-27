@@ -1,0 +1,50 @@
+name: env-var-portal
+services:
+  backend:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    environment:
+      PORTAL_MODE: mock
+      PORTAL_ORIGIN: http://127.0.0.1:${PORTAL_PORT:-8180}
+      MOCK_GROUP: ${MOCK_GROUP:-demo-platform}
+      MOCK_DB: /state/data/mock.sqlite
+      LOCAL_REPO: /repository
+    volumes:
+      - demo:/state
+      - type: bind
+        source: ${LOCAL_REPO:-./sample-repo}
+        target: /repository
+        read_only: true
+        bind: {create_host_path: false}
+    read_only: true
+    tmpfs: [/tmp]
+    depends_on:
+      state-init: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+    networks: [portal]
+  state-init:
+    build: {context: ., dockerfile: backend/Dockerfile}
+    user: "0:0"
+    entrypoint: ["python","-c","import os; os.makedirs('/state/data',exist_ok=True); os.chown('/state/data',65532,65532); os.chmod('/state/data',0o700)"]
+    network_mode: none
+    volumes: [demo:/state]
+  frontend:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    ports: ["127.0.0.1:${PORTAL_PORT:-8180}:8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/auth/settings"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+    depends_on:
+      backend: {condition: service_healthy}
+    networks: [portal, loopback]
+volumes: {demo: {}}
+networks:
+  portal: {internal: true}
+  loopback: {}

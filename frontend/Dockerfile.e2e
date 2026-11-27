@@ -1,0 +1,13 @@
+FROM mcr.microsoft.com/playwright:v1.55.1-noble
+WORKDIR /test
+RUN apt-get update && apt-get install -y --no-install-recommends python3-venv && rm -rf /var/lib/apt/lists/*
+COPY backend/requirements.txt backend/requirements.txt
+RUN python3 -m venv /venv && /venv/bin/pip install --no-cache-dir -r backend/requirements.txt
+ENV PATH="/venv/bin:$PATH"
+COPY backend backend
+COPY sample-repo sample-repo
+COPY config config
+COPY frontend frontend
+WORKDIR /test/frontend
+RUN if test -f package-lock.json; then npm ci; else npm install; fi
+CMD ["npm","run","test:e2e"]

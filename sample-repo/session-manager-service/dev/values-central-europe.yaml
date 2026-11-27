@@ -1,0 +1,100 @@
+replicaCount: 2
+
+image:
+  repository: 0000
+  pullPolicy: IfNotPresent
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: 1.0.1
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# label for promtail
+cluster: "central-services"
+
+serviceAccount:
+  # Specifies whether a service account should be created
+  create: true
+  # Annotations to add to the service account
+  annotations: {}
+  # The name of the service account to use.
+  # If not set and create is true, a name is generated using the fullname template
+  #name: ""
+
+podAnnotations: {}
+
+podSecurityContext: {}
+  # fsGroup: 2000
+
+# securityContext:
+#   capabilities:
+#     drop:
+#     - ALL
+#   readOnlyRootFilesystem: true
+#   runAsNonRoot: true
+#   runAsUser: 1000
+#   runAsGroup: 1000
+
+service:
+  name: session-manager-service
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  enabled: false
+  
+
+resources:
+  limits:
+    cpu: 200m
+    memory: 256Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
+
+env_variables:
+  SERVICE_HOST: "0.0.0.0"
+  SERVICE_PORT: 8080
+  REDIS_HOST: "00000:6379"
+  REDIS_PREFIX_KEYS: "session-manager"
+  LOGGING_CHANNEL: ""
+  LOGGING_ENDPOINT: ""
+  MONGO_DSN: "mongodb+000"
+  MONGO_DATABASE: "aggregator"
+  MONGO_MAX_POOL_SIZE: 500
+  MONGO_SECONDS_SOCKET_TIMEOUT: 10
+  MONGO_SECONDS_SERVER_SELECTION_TIMEOUT: 10
+  MONGO_SECONDS_TIMEOUT: 10
+  MONGO_SECONDS_CONNECTION_TIMEOUT: 5
+  SESSION_TTL_SECONDS: 259200
+  GIN_MODE: "release"
+
+
+
+istio:
+  gateway:
+    name: "way"
+    hosts:
+      - "sessionmanager.000.com"
+    port:
+      number: 443
+      name: "https"
+      protocol: "HTTP"
+  virtualService:
+    name: "session-manager-service-virtual-service"
+    hosts:
+      - "sessionmanager.000.com"
+    paths:
+      - prefix: /
